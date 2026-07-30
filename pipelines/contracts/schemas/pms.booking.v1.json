@@ -1,0 +1,187 @@
+{
+  "$id": "https://contracts.dataplatform.io/pms.booking.v1.json",
+  "additionalProperties": false,
+  "description": "Une réservation, telle que la source la déclare.\n\nAucune normalisation métier ici : le renommage, la conversion de devise et\nle rapprochement des types de chambre appartiennent à la couche Silver.\nLe contrat vérifie uniquement que la donnée est structurellement exploitable.",
+  "properties": {
+    "amt_commission": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
+          "type": "string"
+        }
+      ],
+      "default": "0.00",
+      "title": "Amt Commission"
+    },
+    "amt_total": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
+          "type": "string"
+        }
+      ],
+      "title": "Amt Total"
+    },
+    "cancelled_at_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cancelled At Utc"
+    },
+    "channel_code": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Channel Code",
+      "type": "string"
+    },
+    "check_in_date": {
+      "format": "date",
+      "title": "Check In Date",
+      "type": "string"
+    },
+    "check_out_date": {
+      "format": "date",
+      "title": "Check Out Date",
+      "type": "string"
+    },
+    "created_at_utc": {
+      "format": "date-time",
+      "title": "Created At Utc",
+      "type": "string"
+    },
+    "currency_code": {
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency Code",
+      "type": "string"
+    },
+    "extracted_at_utc": {
+      "format": "date-time",
+      "title": "Extracted At Utc",
+      "type": "string"
+    },
+    "guest_country_code": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Z]{2}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Guest Country Code"
+    },
+    "guest_pseudo_id": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "minLength": 16,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Guest Pseudo Id"
+    },
+    "hotel_source_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Hotel Source Id",
+      "type": "string"
+    },
+    "n_adults": {
+      "maximum": 20,
+      "minimum": 0,
+      "title": "N Adults",
+      "type": "integer"
+    },
+    "n_children": {
+      "default": 0,
+      "maximum": 20,
+      "minimum": 0,
+      "title": "N Children",
+      "type": "integer"
+    },
+    "rate_plan_source_id": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rate Plan Source Id"
+    },
+    "room_type_source_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Room Type Source Id",
+      "type": "string"
+    },
+    "source_booking_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Source Booking Id",
+      "type": "string"
+    },
+    "source_system": {
+      "enum": [
+        "mews",
+        "cloudbeds",
+        "opera"
+      ],
+      "title": "Source System",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "confirmed",
+        "cancelled",
+        "no_show",
+        "checked_out",
+        "in_house"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_system",
+    "source_booking_id",
+    "extracted_at_utc",
+    "hotel_source_id",
+    "room_type_source_id",
+    "channel_code",
+    "status",
+    "created_at_utc",
+    "check_in_date",
+    "check_out_date",
+    "n_adults",
+    "amt_total",
+    "currency_code"
+  ],
+  "title": "BookingV1",
+  "type": "object",
+  "x-contract-version": "pms.booking.v1"
+}

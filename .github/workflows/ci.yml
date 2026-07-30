@@ -23,11 +23,17 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-      - run: pip install -r requirements/dev.txt
+      # mypy --strict a besoin des dépendances réelles, pas seulement des
+      # outils : sans elles, chaque import applicatif devient `Any` et le
+      # typage strict ne vérifie plus rien.
+      - run: pip install -r requirements/dev.txt -r requirements/api.txt -r requirements/pipelines.txt -r requirements/engine.txt
       - run: ruff check --output-format=github .
       - run: ruff format --check .
       - run: mypy .
       - run: sqlfluff lint sql/
+      # Un contrat modifié sans régénération de son JSON Schema fait échouer
+      # la CI : le schéma publié ne doit jamais dériver du modèle Pydantic.
+      - run: python scripts/export_contract_schemas.py --check
 
   security:
     name: Sécurité

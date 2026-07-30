@@ -1,0 +1,69 @@
+{
+  "$id": "https://contracts.dataplatform.io/pms.inventory.v1.json",
+  "additionalProperties": false,
+  "description": "L'état de l'inventaire d'un type de chambre pour une date de séjour.\n\nLe grain est (établissement, type de chambre, date de séjour). Une source\nqui livre deux lignes pour le même grain signale une incohérence côté PMS :\nla déduplication est faite en Silver, pas ici.",
+  "properties": {
+    "extracted_at_utc": {
+      "format": "date-time",
+      "title": "Extracted At Utc",
+      "type": "string"
+    },
+    "hotel_source_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Hotel Source Id",
+      "type": "string"
+    },
+    "n_rooms_out_of_order": {
+      "default": 0,
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "N Rooms Out Of Order",
+      "type": "integer"
+    },
+    "n_rooms_sold": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "N Rooms Sold",
+      "type": "integer"
+    },
+    "n_rooms_total": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "N Rooms Total",
+      "type": "integer"
+    },
+    "room_type_source_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Room Type Source Id",
+      "type": "string"
+    },
+    "source_system": {
+      "enum": [
+        "mews",
+        "cloudbeds",
+        "opera"
+      ],
+      "title": "Source System",
+      "type": "string"
+    },
+    "stay_date": {
+      "format": "date",
+      "title": "Stay Date",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_system",
+    "extracted_at_utc",
+    "hotel_source_id",
+    "room_type_source_id",
+    "stay_date",
+    "n_rooms_total",
+    "n_rooms_sold"
+  ],
+  "title": "InventoryV1",
+  "type": "object",
+  "x-contract-version": "pms.inventory.v1"
+}

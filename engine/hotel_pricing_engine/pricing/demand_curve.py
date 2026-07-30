@@ -41,11 +41,15 @@ class DemandCurve:
         rooms = max(self.a + self.b * p, 0)
         return p * rooms
 
-    def band_prices(self) -> dict:
+    def band_prices(self) -> dict[str, float | None]:
         """Las tres versiones +-1 DT descritas en el TFM: comparten la
         elasticidad (b) pero desplazan el intercepto (a) segun la fuerza
-        de demanda de la noche."""
-        bands = {}
+        de demanda de la noche.
+
+        `None` signale une pente positive : la droite de demande n'a alors pas
+        d'optimum, et aucun prix ne doit etre affiche.
+        """
+        bands: dict[str, float | None] = {}
         shifts = [("baja", -self.std_rooms), ("media", 0.0), ("alta", self.std_rooms)]
         for label, shift in shifts:
             a_shift = self.a + shift

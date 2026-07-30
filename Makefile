@@ -134,11 +134,11 @@ format: ## Formate et corrige automatiquement
 typecheck: ## Vérification de types stricte
 	mypy --strict .
 arch: ## Vérifie les contrats du graphe de dépendances
-	lint-imports
+	PYTHONPATH=engine lint-imports
 security: ## Analyse de sécurité
 	bandit -r app api pipelines -q
 	pip-audit
-	gitleaks detect --no-git --redact
+	gitleaks detect --no-git --redact --config .gitleaks.toml
 sbom: ## Génère le SBOM CycloneDX
 	cyclonedx-py environment -o sbom.json
 contracts-check: ## Vérifie que les JSON Schema sont à jour

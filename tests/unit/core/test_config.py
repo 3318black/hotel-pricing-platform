@@ -85,7 +85,7 @@ def test_env_example_covers_every_setting() -> None:
 @pytest.mark.unit
 def test_minimal_environment_is_valid(env: pytest.MonkeyPatch) -> None:
     """L'environnement minimal suffit à construire une configuration."""
-    settings = Settings()  # type: ignore[call-arg]
+    settings = Settings()
     assert settings.env == "local"
     assert settings.cors_allowed_origins == ["http://localhost:3000"]
 
@@ -95,7 +95,7 @@ def test_wildcard_cors_is_rejected(env: pytest.MonkeyPatch) -> None:
     """Constat A11 : `*` ne doit jamais être une origine acceptée."""
     env.setenv("CORS_ALLOWED_ORIGINS", "*")
     with pytest.raises(ValidationError, match="CORS_ALLOWED_ORIGINS"):
-        Settings()  # type: ignore[call-arg]
+        Settings()
 
 
 @pytest.mark.unit
@@ -113,7 +113,7 @@ def test_reliable_threshold_dominates_existence_threshold(
     env.setenv("MIN_OBS_PER_SEGMENT", "20")
     env.setenv("MIN_OBS_RELIABLE_SEGMENT", "5")
     with pytest.raises(ValidationError, match="MIN_OBS_RELIABLE_SEGMENT"):
-        Settings()  # type: ignore[call-arg]
+        Settings()
 
 
 @pytest.mark.unit
@@ -124,4 +124,4 @@ def test_placeholder_secrets_are_rejected_outside_development(
     env.setenv("ENV", "production")
     env.setenv("SECRET_KEY", "CHANGE_ME_openssl_rand_hex_32")
     with pytest.raises(ValidationError, match="SECRET_KEY"):
-        Settings()  # type: ignore[call-arg]
+        Settings()

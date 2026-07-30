@@ -66,6 +66,8 @@ def health():
 async def analyze(file: UploadFile = File(...)):
     """Recoit un fichier de reservations (CSV/Excel/Word/PPTX) et retourne
     le rapport complet : segments, prix optimaux, performance du modele."""
+    if not file.filename:
+        raise HTTPException(400, "Nom de fichier absent : format indeterminable.")
     suffix = Path(file.filename).suffix.lower()
     if suffix not in (".csv", ".xlsx", ".xls", ".docx", ".pptx"):
         raise HTTPException(400, f"Format no soportado: {suffix}")

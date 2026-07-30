@@ -54,6 +54,7 @@ jobs:
       - run: pip install -r requirements/dev.txt -r requirements/api.txt -r requirements/pipelines.txt -r requirements/engine.txt
       # Vérifie notamment la règle R3 : le moteur reste une bibliothèque pure.
       - run: lint-imports
+        env: {PYTHONPATH: engine}
 
   test-unit:
     name: Tests unitaires

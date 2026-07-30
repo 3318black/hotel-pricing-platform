@@ -214,4 +214,4 @@ class Settings(BaseSettings):
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     """Retourne l'instance unique de configuration, construite au premier appel."""
-    return Settings()  # type: ignore[call-arg]
+    return Settings()

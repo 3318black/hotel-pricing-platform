@@ -1,0 +1,43 @@
+[importlinter]
+root_packages =
+    app
+    api
+    pipelines
+    analytics
+    engine
+include_external_packages = True
+
+[importlinter:contract:engine-purity]
+name = Le moteur reste une bibliotheque pure (regle R3)
+type = forbidden
+source_modules =
+    engine
+forbidden_modules =
+    app
+    api
+    pipelines
+    sqlalchemy
+    fastapi
+    boto3
+    redis
+    celery
+    httpx
+    polars
+
+[importlinter:contract:api-no-pipelines]
+name = L API ne declenche jamais un pipeline en direct
+type = forbidden
+source_modules =
+    api
+forbidden_modules =
+    pipelines
+
+[importlinter:contract:layers]
+name = Couches respectees
+type = layers
+layers =
+    api
+    app
+    analytics
+    pipelines
+    engine

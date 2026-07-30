@@ -1,0 +1,6 @@
+pydantic>=2.9,<3
+pydantic-settings>=2.5
+structlog>=24.4
+orjson>=3.10
+python-dateutil>=2.9
+tenacity>=9.0

@@ -1,0 +1,19 @@
+-r base.in
+fastapi>=0.115
+uvicorn[standard]>=0.32
+sqlalchemy[asyncio]>=2.0.35
+asyncpg>=0.29
+psycopg[binary,pool]>=3.2
+alembic>=1.13
+redis[hiredis]>=5.1
+celery[redis]>=5.4
+kombu>=5.4
+python-jose[cryptography]>=3.3
+argon2-cffi>=23.1
+python-multipart>=0.0.12
+slowapi>=0.1.9
+prometheus-fastapi-instrumentator>=7.0
+opentelemetry-distro>=0.48b0
+opentelemetry-instrumentation-fastapi>=0.48b0
+opentelemetry-instrumentation-sqlalchemy>=0.48b0
+opentelemetry-exporter-otlp>=1.27

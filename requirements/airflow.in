@@ -1,0 +1,13 @@
+apache-airflow==2.9.3
+apache-airflow-providers-postgres
+apache-airflow-providers-amazon
+apache-airflow-providers-celery
+apache-airflow-providers-slack
+apache-airflow-providers-http
+dbt-core>=1.8
+dbt-postgres>=1.8
+dbt-duckdb>=1.8
+astronomer-cosmos>=1.7
+polars>=1.9
+pyarrow>=17
+s3fs>=2024.9

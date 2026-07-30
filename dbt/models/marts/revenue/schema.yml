@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: mart_revenue__daily
+    description: >
+      Agrégat quotidien de revenu au grain (établissement, nuit de séjour, type de
+      chambre). Table de service des dashboards D1 et D2. Ne contient que des
+      nuitées non exclues.
+    config:
+      contract:
+        enforced: false
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [hotel_key, stay_date, room_type_key]
+    columns:
+      - name: hotel_key
+        description: Clé de substitution de l'établissement.
+        tests: [not_null]
+      - name: stay_date
+        description: Nuit de séjour, en heure locale de l'établissement.
+        tests: [not_null]
+      - name: room_type_key
+        description: Clé de substitution du type de chambre (version SCD2 en vigueur).
+        tests: [not_null]
+      - name: n_room_nights_sold
+        description: Nombre de nuitées vendues. Mesure ADDITIVE.
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              strictly: false
+      - name: n_rooms_available
+        description: >
+          Chambres disponibles. Mesure SEMI-ADDITIVE : sommable entre types de
+          chambre, JAMAIS dans le temps.
+      - name: amt_room_revenue_eur
+        description: Revenu chambres en euros. Mesure ADDITIVE.
+        tests: [not_null]
+      - name: adr_eur
+        description: >
+          Average Daily Rate. NON ADDITIF : recalculer comme
+          SUM(revenu)/SUM(nuitées), jamais AVG(adr).
+      - name: occupancy_rate
+        description: Taux d'occupation. NON ADDITIF.
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1.05      # tolérance 5 % : surventes ponctuelles légitimes
+              row_condition: "occupancy_rate is not null"
+      - name: revpar_eur
+        description: >
+          Revenue Per Available Room = ADR × taux d'occupation. Le KPI de
+          référence du revenue management. NON ADDITIF.

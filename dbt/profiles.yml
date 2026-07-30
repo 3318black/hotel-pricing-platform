@@ -1,0 +1,40 @@
+dataplatform:
+  target: "{{ env_var('DBT_TARGET', 'duckdb_dev') }}"
+  outputs:
+
+    # Développement : DuckDB lit le Parquet du lac directement, sans chargement.
+    duckdb_dev:
+      type: duckdb
+      path: ./target/dataplatform.duckdb
+      threads: 8
+      extensions: [httpfs, parquet, json]
+      settings:
+        s3_endpoint: "{{ env_var('S3_ENDPOINT_URL', 'http://localhost:9000') | replace('http://', '') }}"
+        s3_access_key_id: "{{ env_var('S3_ACCESS_KEY', 'minioadmin') }}"
+        s3_secret_access_key: "{{ env_var('S3_SECRET_KEY', '') }}"
+        s3_use_ssl: false
+        s3_url_style: path
+
+    postgres_local:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'localhost') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | int }}"
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DB') }}"
+      schema: gold
+      threads: 8
+      keepalives_idle: 30
+      search_path: gold,silver,marts,public
+
+    postgres_prod:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | int }}"
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DB') }}"
+      schema: gold
+      threads: 12
+      sslmode: verify-full
+      retries: 2

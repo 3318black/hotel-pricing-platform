@@ -1,0 +1,64 @@
+name: dataplatform
+version: 1.0.0
+config-version: 2
+profile: dataplatform
+require-dbt-version: [">=1.8.0", "<2.0.0"]
+
+model-paths:   ["models"]
+seed-paths:    ["seeds"]
+test-paths:    ["tests"]
+macro-paths:   ["macros"]
+snapshot-paths: ["snapshots"]
+target-path:   "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  dataplatform:
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +materialized: view
+      +schema: silver
+    intermediate:
+      +materialized: ephemeral
+      +schema: silver
+    marts:
+      +schema: gold
+      core:
+        +materialized: incremental
+        +on_schema_change: append_new_columns
+      revenue:
+        +materialized: incremental
+        +schema: marts
+      pricing:
+        +materialized: incremental
+        +schema: marts
+      ml:
+        +materialized: incremental
+        +schema: marts
+
+snapshots:
+  dataplatform:
+    +target_schema: snapshots
+    +strategy: check
+    +invalidate_hard_deletes: true
+
+seeds:
+  dataplatform:
+    +schema: silver
+    +quote_columns: false
+
+vars:
+  # Fenêtre de repricing (hypothèse H2)
+  pricing_horizon_days: 400
+  # Fenêtre de recalcul incrémental
+  incremental_lookback_days: 90
+  # Seuils de fiabilité de segment
+  min_obs_per_segment: 5
+  min_obs_reliable_segment: 20
+  # Décalage annuel : 364 et non 365, pour préserver l'alignement du jour de la semaine
+  yoy_offset_days: 364
+
+on-run-end:
+  - "{{ log('dbt build terminé — invocation ' ~ invocation_id, info=true) }}"

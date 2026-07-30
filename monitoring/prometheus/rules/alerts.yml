@@ -1,0 +1,114 @@
+groups:
+  - name: api
+    rules:
+      - alert: ApiHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="api",status=~"5.."}[5m]))
+          / sum(rate(http_requests_total{job="api"}[5m])) > 0.01
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Taux d'erreur 5xx > 1 % sur l'API"
+          runbook: docs/runbooks/api-errors.md
+
+      - alert: ApiHighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(http_request_duration_seconds_bucket{job="api"}[10m])) by (le)
+          ) > 0.7
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "p95 de latence API > 700 ms"
+
+  - name: pipeline
+    rules:
+      - alert: PipelineStalled
+        expr: time() - max(pipeline_last_success_timestamp_seconds) > 93600
+        for: 15m
+        labels: {severity: critical}
+        annotations:
+          summary: "Aucune ingestion réussie depuis plus de 26 h"
+          runbook: docs/runbooks/pipeline-stalled.md
+
+      # Un pipeline qui tourne « avec succès » en ne ramenant que 10 % des lignes
+      # habituelles ne déclenche aucune alerte technique. C'est le mode de
+      # défaillance le plus long à découvrir : il mérite sa propre alerte.
+      - alert: SilentDataLoss
+        expr: |
+          sum(increase(pipeline_rows_ingested_total[1d]))
+          < 0.3 * avg_over_time(
+              sum(increase(pipeline_rows_ingested_total[1d]))[28d:1d]
+            )
+        for: 30m
+        labels: {severity: critical}
+        annotations:
+          summary: "Volume ingéré < 30 % de la médiane 28 jours — perte silencieuse"
+          runbook: docs/runbooks/silent-data-loss.md
+
+      - alert: QualityGateFailed
+        expr: data_quality_score < 0.80
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Porte de qualité en échec — publication bloquée"
+          runbook: docs/runbooks/quality-gate.md
+
+      - alert: QuarantineRateHigh
+        expr: |
+          sum(rate(pipeline_rows_quarantined_total[1h]))
+          / sum(rate(pipeline_rows_ingested_total[1h])) > 0.05
+        for: 15m
+        labels: {severity: high}
+        annotations:
+          summary: "Taux de quarantaine > 5 % — contrat probablement modifié en amont"
+
+  - name: ml
+    rules:
+      - alert: ModelMaeDegraded
+        expr: model_mae_rolling_28d > 1.2 * model_mae_test_at_promotion
+        for: 1h
+        labels: {severity: high}
+        annotations:
+          summary: "MAE glissant > 1,2 × MAE de test — dérive de concept probable"
+
+      - alert: ModelOverrideRateHigh
+        expr: |
+          sum(rate(pricing_override_total[7d])) by (hotel_id)
+          / sum(rate(pricing_recommendation_total[7d])) by (hotel_id) > 0.30
+        for: 6h
+        labels: {severity: info}
+        annotations:
+          summary: "Plus de 30 % des recommandations écartées — le modèle rate quelque chose"
+
+  - name: infrastructure
+    rules:
+      - alert: DiskSpaceLow
+        expr: |
+          node_filesystem_avail_bytes{mountpoint="/"}
+          / node_filesystem_size_bytes{mountpoint="/"} < 0.15
+        for: 10m
+        labels: {severity: high}
+        annotations: {summary: "Moins de 15 % d'espace disque disponible"}
+
+      - alert: ReplicationLag
+        expr: pg_replication_lag_seconds > 60
+        for: 5m
+        labels: {severity: high}
+        annotations: {summary: "Retard de réplication PostgreSQL > 60 s"}
+
+      - alert: BackupVerifyFailed
+        expr: backup_restore_verification_success == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Vérification de restauration échouée — la sauvegarde n'en est pas une"
+          runbook: docs/runbooks/backup-restore.md
+
+      - alert: AuditChainBroken
+        expr: audit_chain_valid == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Chaîne de hash du journal d'audit rompue — altération détectée"
+          runbook: docs/runbooks/audit-chain-broken.md

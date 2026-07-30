@@ -13,11 +13,27 @@ extend-exclude = ["migrations/versions", "dbt/target", "dbt/dbt_packages", "note
 select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "DTZ", "T20",
           "SIM", "ARG", "PTH", "PL", "RUF", "D", "S", "ASYNC"]
 ignore = ["D203", "D213", "PLR0913"]
+# Documentation et commentaires en français : la typographie mathématique et
+# l'apostrophe typographique ne sont pas des homoglyphes accidentels.
+allowed-confusables = ["×", "−", "’", "–"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "D", "ARG", "PLR2004"]
 "dags/**"  = ["D", "ARG"]
 "engine/**" = ["D"]          # code existant : alignement progressif, pas de réécriture massive
+# N818 : les noms sont imposés à l'identique par la tâche T0.6 du plan.
+"app/core/exceptions.py" = ["N818"]
+# Convention scikit-learn : `X` désigne la matrice de conception, `y` la cible.
+"engine/hotel_pricing_engine/models/forecast.py" = ["N803", "N806"]
+# `print_report` est le rendu console du point d'entrée CLI du moteur.
+"engine/hotel_pricing_engine/pipeline.py" = ["N806", "T201"]
+"engine/hotel_pricing_engine/demo/**" = ["T201"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Idiome FastAPI : ces appels en valeur par défaut sont des déclarations, pas
+# des objets mutables partagés entre requêtes.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Form",
+                          "fastapi.Header", "fastapi.Path", "fastapi.Query"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

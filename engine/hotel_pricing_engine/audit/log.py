@@ -4,7 +4,9 @@ Principe du TFM : "nunca borramos nada" -- toute exclusion de donnee est tracee,
 jamais silencieusement supprimee. Ici simule en JSONL local ; en production
 ce module ecrit dans une table Postgres append-only equivalente.
 """
+
 from __future__ import annotations
+
 import json
 import time
 from pathlib import Path
@@ -17,7 +19,7 @@ class AuditLog:
     def record(self, action: str, reason: str, row_ref, extra: dict | None = None):
         entry = {
             "ts": time.time(),
-            "action": action,       # ej. "exclude_row", "retrain_model", "price_override"
+            "action": action,  # ej. "exclude_row", "retrain_model", "price_override"
             "reason": reason,
             "row_ref": row_ref,
             "extra": extra or {},

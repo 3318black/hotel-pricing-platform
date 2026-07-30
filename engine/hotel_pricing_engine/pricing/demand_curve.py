@@ -5,17 +5,24 @@ b<0), el ingreso es una parabola y su maximo esta en precio = -a/(2b).
 Se generan las 3 versiones (baja, media, alta = -1DT, media, +1DT) descritas
 en el TFM.
 """
+
 from __future__ import annotations
+
+from dataclasses import dataclass
+
 import numpy as np
 import pandas as pd
-from dataclasses import dataclass
+
+# Une droite a deux parametres exige au moins trois points pour laisser un
+# degre de liberte au calcul du R2.
+MIN_POINTS_FOR_FIT = 3
 
 
 @dataclass
 class DemandCurve:
     segment_key: str
-    a: float          # intercepto
-    b: float           # pendiente (elasticidad, negativa)
+    a: float  # intercepto
+    b: float  # pendiente (elasticidad, negativa)
     r2: float
     n: int
     mean_rooms: float
@@ -39,7 +46,8 @@ class DemandCurve:
         elasticidad (b) pero desplazan el intercepto (a) segun la fuerza
         de demanda de la noche."""
         bands = {}
-        for label, shift in [("baja", -self.std_rooms), ("media", 0.0), ("alta", self.std_rooms)]:
+        shifts = [("baja", -self.std_rooms), ("media", 0.0), ("alta", self.std_rooms)]
+        for label, shift in shifts:
             a_shift = self.a + shift
             if self.b >= 0:
                 bands[label] = None
@@ -49,9 +57,11 @@ class DemandCurve:
         return bands
 
 
-def fit_segment_curve(prices: np.ndarray, rooms: np.ndarray, segment_key: str) -> DemandCurve | None:
+def fit_segment_curve(
+    prices: np.ndarray, rooms: np.ndarray, segment_key: str
+) -> DemandCurve | None:
     n = len(prices)
-    if n < 3:
+    if n < MIN_POINTS_FOR_FIT:
         return None
     x, y = np.asarray(prices, dtype=float), np.asarray(rooms, dtype=float)
     denom = n * np.sum(x * x) - np.sum(x) ** 2
@@ -64,8 +74,13 @@ def fit_segment_curve(prices: np.ndarray, rooms: np.ndarray, segment_key: str) -
     ss_tot = np.sum((y - y.mean()) ** 2)
     r2 = 1 - ss_res / ss_tot if ss_tot > 0 else 0.0
     return DemandCurve(
-        segment_key=segment_key, a=a, b=b, r2=r2, n=n,
-        mean_rooms=y.mean(), std_rooms=y.std(ddof=1) if n > 1 else 0.0,
+        segment_key=segment_key,
+        a=a,
+        b=b,
+        r2=r2,
+        n=n,
+        mean_rooms=y.mean(),
+        std_rooms=y.std(ddof=1) if n > 1 else 0.0,
     )
 
 

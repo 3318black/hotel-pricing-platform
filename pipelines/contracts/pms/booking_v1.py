@@ -115,9 +115,10 @@ class BookingV1(BaseModel):
     @model_validator(mode="after")
     def check_occupancy(self) -> BookingV1:
         """Une réservation confirmée doit comporter au moins un occupant."""
-        if self.status in ("confirmed", "in_house", "checked_out") and (
-            self.n_adults + self.n_children
-        ) == 0:
+        if (
+            self.status in ("confirmed", "in_house", "checked_out")
+            and (self.n_adults + self.n_children) == 0
+        ):
             raise ValueError("réservation active sans aucun occupant")
         return self
 

@@ -3,16 +3,18 @@ API FastAPI qui expose le moteur de tarification.
 Lancer avec : uvicorn hotel_pricing_engine.api:app --reload --port 8000
 Doc interactive auto-generee : http://localhost:8000/docs
 """
+
 from __future__ import annotations
-import tempfile
+
 import shutil
+import tempfile
 from pathlib import Path
 
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from hotel_pricing_engine.pipeline import run_pipeline, COLUMN_MAP
+from hotel_pricing_engine.pipeline import run_pipeline
 
 app = FastAPI(
     title="Moteur de tarification hoteliere",
@@ -22,7 +24,10 @@ app = FastAPI(
 
 # En production, restreindre allow_origins au domaine reel du dashboard.
 app.add_middleware(
-    CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -72,18 +77,24 @@ async def analyze(file: UploadFile = File(...)):
     try:
         result = run_pipeline(tmp_path)
     except Exception as e:
-        raise HTTPException(422, f"Error al procesar el archivo: {e}")
+        raise HTTPException(422, f"Error al procesar el archivo: {e}") from e
     finally:
         Path(tmp_path).unlink(missing_ok=True)
 
     segments_out = []
     for key, curve in result["curves"].items():
         bands = curve.band_prices()
-        segments_out.append(SegmentOut(
-            segment_key=key, n=curve.n, r2=round(curve.r2, 3),
-            elasticity=round(-curve.b, 4),
-            optimal_price=bands["media"], band_low=bands["baja"], band_high=bands["alta"],
-        ))
+        segments_out.append(
+            SegmentOut(
+                segment_key=key,
+                n=curve.n,
+                r2=round(curve.r2, 3),
+                elasticity=round(-curve.b, 4),
+                optimal_price=bands["media"],
+                band_low=bands["baja"],
+                band_high=bands["alta"],
+            )
+        )
     segments_out.sort(key=lambda s: s.r2, reverse=True)
 
     tr = result["train_result"]
@@ -98,6 +109,10 @@ async def analyze(file: UploadFile = File(...)):
         n_excluded=result["n_excluded"],
         n_segments=len(segments_out),
         segments=segments_out,
-        forecast=ForecastOut(mae_train=round(tr.mae_train, 3), mae_test=round(tr.mae_test, 3), top_features=top_feat),
+        forecast=ForecastOut(
+            mae_train=round(tr.mae_train, 3),
+            mae_test=round(tr.mae_test, 3),
+            top_features=top_feat,
+        ),
         anova_top_factor=str(top_factor),
     )

@@ -3,18 +3,18 @@ Pipeline principal : de la ingestion cruda al informe de precios optimos.
 Uso:
     python -m hotel_pricing_engine.pipeline demo/demo_bookings.csv
 """
-from __future__ import annotations
-import sys
-import pandas as pd
 
-from hotel_pricing_engine.ingestion.loaders import load_any
-from hotel_pricing_engine.ingestion.cleaning import clean_bookings
+from __future__ import annotations
+
+import sys
+
 from hotel_pricing_engine.audit.log import AuditLog
+from hotel_pricing_engine.ingestion.cleaning import clean_bookings
+from hotel_pricing_engine.ingestion.loaders import load_any
+from hotel_pricing_engine.models.forecast import build_features, train_gradient_boosting
 from hotel_pricing_engine.models.segmentation import add_segment_columns, segment_summary
 from hotel_pricing_engine.pricing.demand_curve import fit_all_segments
-from hotel_pricing_engine.models.forecast import build_features, train_gradient_boosting
 from hotel_pricing_engine.stats.anova import rank_factors
-
 
 COLUMN_MAP = {
     "date": "fecha",
@@ -35,8 +35,12 @@ def run_pipeline(path: str, column_map: dict = COLUMN_MAP, capacity: int | None 
 
     # 2. limpieza (con journal d'audit)
     df = clean_bookings(
-        df, price_col=column_map["price"], sold_col=column_map["sold"],
-        date_col=column_map["date"], capacity=capacity, audit=audit,
+        df,
+        price_col=column_map["price"],
+        sold_col=column_map["sold"],
+        date_col=column_map["date"],
+        capacity=capacity,
+        audit=audit,
     )
     df_clean = df[~df["_excluded"]].copy()
 
@@ -97,8 +101,10 @@ def print_report(result: dict):
     top_curves = sorted(result["curves"].values(), key=lambda c: c.r2, reverse=True)[:5]
     for c in top_curves:
         bands = c.band_prices()
-        print(f"  {c.segment_key:30s}  R2={c.r2:.3f}  n={c.n:3d}  "
-              f"precio_optimo(media)={bands['media']}  banda=[{bands['baja']}, {bands['alta']}]")
+        print(
+            f"  {c.segment_key:30s}  R2={c.r2:.3f}  n={c.n:3d}  "
+            f"precio_optimo(media)={bands['media']}  banda=[{bands['baja']}, {bands['alta']}]"
+        )
 
 
 if __name__ == "__main__":

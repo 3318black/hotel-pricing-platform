@@ -37,6 +37,9 @@ allowed-confusables = ["×", "−", "’", "–"]
 # la démo héritée de l'archive d'origine ; il viole R3 (il importe FastAPI) et
 # porte les constats A11 et A12. Il disparaît avec la vraie couche `api/`.
 "engine/hotel_pricing_engine/api.py" = ["ASYNC240"]
+# RUF012 : `__table_args__` est l'idiome déclaratif de SQLAlchemy, pas un
+# attribut de classe mutable partagé par mégarde.
+"app/domain/models.py" = ["RUF012"]
 
 [tool.ruff.lint.flake8-bugbear]
 # Idiome FastAPI : ces appels en valeur par défaut sont des déclarations, pas

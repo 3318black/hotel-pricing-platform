@@ -4,7 +4,8 @@ pyarrow>=17
 duckdb>=1.1
 httpx[http2]>=0.27
 boto3>=1.35
-s3fs>=2024.9
+# 2025.3.1 exige fsspec==2025.3.1.*, retire de PyPI : resolution impossible.
+s3fs>=2024.9,!=2025.3.1
 lxml>=5.3
 charset-normalizer>=3.4
 xmltodict>=0.14

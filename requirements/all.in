@@ -1,0 +1,13 @@
+# Union de toutes les couches installées dans un même interpréteur.
+# Sert uniquement à produire `constraints.txt`, le jeu de versions unique qui
+# rend les couches mutuellement installables : compilées séparément, elles
+# divergent sur les dépendances transitives partagées et `pip install` échoue.
+#
+# airflow.in est volontairement exclu : il cible Python 3.11 sous le fichier de
+# contraintes officiel d'Airflow, dans une image distincte.
+-r base.in
+-r api.in
+-r engine.in
+-r pipelines.in
+-r analytics.in
+-r dev.in

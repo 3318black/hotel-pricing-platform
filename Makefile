@@ -23,7 +23,16 @@ bootstrap: ## Installe les dépendances et les hooks pre-commit
 
 .PHONY: lock
 lock: ## Régénère les requirements verrouillés avec hashes
-	for f in requirements/*.in; do pip-compile --generate-hashes --resolver=backtracking $$f; done
+	# constraints.txt d'abord : compilées isolément, les couches divergent sur
+	# leurs dépendances transitives partagées et deviennent non installables
+	# ensemble. Ce jeu de versions unique les réconcilie.
+	pip-compile --strip-extras --resolver=backtracking \
+	  --output-file requirements/constraints.txt requirements/all.in
+	for f in base api engine pipelines analytics dev; do \
+	  pip-compile --generate-hashes --resolver=backtracking \
+	    --constraint requirements/constraints.txt \
+	    --output-file requirements/$$f.txt requirements/$$f.in; \
+	done
 
 # ─── Services ─────────────────────────────────────────────────────────────
 .PHONY: up down ps logs restart

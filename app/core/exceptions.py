@@ -92,3 +92,20 @@ class ModelNotReady(DataPlatformError):
     error_type = "model-not-ready"
     title = "Modèle indisponible"
     http_status = 503
+
+
+class AppendOnlyViolation(DataPlatformError):
+    """Tentative de modifier ou supprimer une donnée append-only (R1, R5).
+
+    En production, le `REVOKE UPDATE, DELETE` de `05_roles.sql` est la garantie
+    réelle. Cette exception couvre le cas où il ne s'applique pas : en
+    développement, le développeur se connecte souvent en propriétaire des
+    tables, et le propriétaire, lui, a le droit de modifier.
+
+    Sans ce garde-fou, un `UPDATE` fautif passerait en local et n'échouerait
+    qu'une fois déployé — le pire moment pour le découvrir.
+    """
+
+    error_type = "append-only-violation"
+    title = "Écriture interdite sur une donnée append-only"
+    http_status = 403

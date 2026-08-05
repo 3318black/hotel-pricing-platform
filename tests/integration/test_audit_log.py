@@ -11,11 +11,13 @@ import os
 from itertools import pairwise
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import AppendOnlyViolation
+from app.domain.models import EventLog
 from app.services.audit import (
     AuditEvent,
     PostgresAuditSink,
@@ -31,7 +33,9 @@ requires_db = pytest.mark.skipif(
 pytestmark = [pytest.mark.integration, requires_db]
 
 
-async def test_record_writes_a_chained_entry(session: AsyncSession, clean_audit_log: None) -> None:
+async def test_audit_chain_hash_is_computed_on_insert(
+    session: AsyncSession, clean_audit_log: None
+) -> None:
     """Un événement écrit reçoit un hash calculé par la base."""
     sink = PostgresAuditSink(session)
     await sink.record(
@@ -57,7 +61,7 @@ async def test_record_writes_a_chained_entry(session: AsyncSession, clean_audit_
     assert row.extra["amt_after"] == "290.00"
 
 
-async def test_record_batch_chains_every_entry(
+async def test_audit_chain_is_continuous_across_a_batch(
     session: AsyncSession, clean_audit_log: None
 ) -> None:
     """L'écriture par lot ne court-circuite pas le chaînage (A2, A17)."""
@@ -89,7 +93,7 @@ async def test_record_batch_of_zero_events_is_a_no_op(session: AsyncSession) -> 
     assert await PostgresAuditSink(session).record_batch([]) == 0
 
 
-async def test_verify_chain_accepts_an_untouched_log(
+async def test_audit_chain_verification_accepts_untouched_log(
     session: AsyncSession, clean_audit_log: None
 ) -> None:
     """La fonction de vérification valide une chaîne intacte."""
@@ -106,7 +110,7 @@ async def test_verify_chain_accepts_an_untouched_log(
     assert result.n_checked == 2
 
 
-def test_applicative_roles_cannot_update_the_audit_log(sync_engine: Engine) -> None:
+def test_append_only_forbids_update_by_applicative_roles(sync_engine: Engine) -> None:
     """Règle R5 : l'append-only tient par les privilèges, pas par le code.
 
     Un développeur pressé ne peut pas contourner un REVOKE.
@@ -118,10 +122,47 @@ def test_applicative_roles_cannot_update_the_audit_log(sync_engine: Engine) -> N
         conn.rollback()
 
 
-def test_applicative_roles_cannot_delete_from_the_audit_log(sync_engine: Engine) -> None:
+def test_append_only_forbids_delete_by_applicative_roles(sync_engine: Engine) -> None:
     """Règle R1 : rien n'est jamais supprimé, y compris par un compte de service."""
     with sync_engine.connect() as conn:
         conn.execute(text("set role api_writer"))
         with pytest.raises(ProgrammingError, match="permission denied"):
             conn.execute(text("delete from audit.event_log"))
         conn.rollback()
+
+
+async def test_append_only_orm_guard_refuses_update(
+    session: AsyncSession, clean_audit_log: None
+) -> None:
+    """Le garde-fou ORM double le REVOKE là où celui-ci ne s'applique pas.
+
+    En développement, la connexion se fait souvent en propriétaire des tables,
+    et le propriétaire a le droit de modifier : sans ce garde-fou, un UPDATE
+    fautif passerait en local pour n'échouer qu'en production.
+    """
+    await PostgresAuditSink(session).record(
+        AuditEvent(action="login_success", actor_id="u1", actor_type="user")
+    )
+    await session.flush()
+
+    entry = (await session.execute(select(EventLog))).scalars().one()
+    entry.reason = "falsifie"
+
+    with pytest.raises(AppendOnlyViolation, match="append-only"):
+        await session.flush()
+
+
+async def test_append_only_orm_guard_refuses_delete(
+    session: AsyncSession, clean_audit_log: None
+) -> None:
+    """Règle R1 : la suppression est refusée avant même d'atteindre la base."""
+    await PostgresAuditSink(session).record(
+        AuditEvent(action="login_success", actor_id="u1", actor_type="user")
+    )
+    await session.flush()
+
+    entry = (await session.execute(select(EventLog))).scalars().one()
+    await session.delete(entry)
+
+    with pytest.raises(AppendOnlyViolation, match="jamais supprimé"):
+        await session.flush()

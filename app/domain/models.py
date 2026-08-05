@@ -9,10 +9,10 @@ Conséquence pratique : la migration Alembic initiale exécute les fichiers SQL
 plutôt que de partir d'un `create_all()`. Ce module sert aux requêtes typées
 et à la détection de dérive, pas à la génération du schéma.
 
-`audit.event_log` est cartographiée en lecture seule côté ORM. Le
-`REVOKE UPDATE, DELETE` de `05_roles.sql` est la garantie réelle (règle R5) ;
-le refus applicatif n'est qu'un garde-fou qui échoue plus tôt et plus
-lisiblement.
+La garantie d'append-only sur `audit.event_log` est le `REVOKE UPDATE, DELETE`
+de `05_roles.sql` (règle R5), et elle seule. Les écouteurs déclarés en bas de
+ce module ne font que la doubler côté ORM, pour la raison expliquée dans
+`AppendOnlyViolation` — leur portée exacte y est décrite, elle n'est pas totale.
 """
 
 from __future__ import annotations
@@ -33,10 +33,14 @@ from sqlalchemy import (
     SmallInteger,
     Text,
     UniqueConstraint,
+    event,
     func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.engine import Connection
+from sqlalchemy.orm import DeclarativeBase, Mapped, Mapper, mapped_column, relationship
+
+from app.core.exceptions import AppendOnlyViolation
 
 
 class Base(DeclarativeBase):
@@ -86,7 +90,12 @@ class UserAccount(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     tenant: Mapped[Tenant] = relationship(back_populates="users")
-    roles: Mapped[list[UserRole]] = relationship(back_populates="user")
+    # `user_role` porte deux clés étrangères vers `user_account` : le titulaire
+    # du rôle et celui qui l'a accordé. Sans `foreign_keys`, SQLAlchemy ne peut
+    # pas choisir et refuse d'initialiser les mappers.
+    roles: Mapped[list[UserRole]] = relationship(
+        back_populates="user", foreign_keys="UserRole.user_key"
+    )
     hotel_access: Mapped[list[HotelAccess]] = relationship(back_populates="user")
 
 
@@ -261,7 +270,55 @@ class DataQualityRun(Base):
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
 
 
+# ─── Garde-fous append-only ───────────────────────────────────────────────
+#
+# Ces écouteurs interceptent les modifications passant par l'unité de travail
+# de l'ORM : `session.delete(entry)`, ou la modification d'un attribut d'une
+# instance chargée. Ils ne voient PAS un `session.execute(update(EventLog))`
+# de niveau Core, qui court-circuite le mapper — d'où le REVOKE, qui lui ne se
+# contourne pas. Les deux couches sont complémentaires, aucune n'est
+# suffisante seule.
+
+
+@event.listens_for(EventLog, "before_update", propagate=True)
+def _forbid_event_log_update(
+    mapper: Mapper[EventLog],  # noqa: ARG001
+    connection: Connection,  # noqa: ARG001
+    target: EventLog,
+) -> None:
+    """Refuse la modification d'une entrée d'audit (règle R5).
+
+    Raises:
+        AppendOnlyViolation: Systématiquement.
+    """
+    raise AppendOnlyViolation(
+        "audit.event_log est append-only : une entrée ne se corrige pas, "
+        "elle se complète par une nouvelle entrée",
+        action=target.action,
+        actor_id=target.actor_id,
+    )
+
+
+@event.listens_for(EventLog, "before_delete", propagate=True)
+def _forbid_event_log_delete(
+    mapper: Mapper[EventLog],  # noqa: ARG001
+    connection: Connection,  # noqa: ARG001
+    target: EventLog,
+) -> None:
+    """Refuse la suppression d'une entrée d'audit (règle R1).
+
+    Raises:
+        AppendOnlyViolation: Systématiquement.
+    """
+    raise AppendOnlyViolation(
+        "audit.event_log est append-only : rien n'y est jamais supprimé",
+        action=target.action,
+        actor_id=target.actor_id,
+    )
+
+
 __all__ = [
+    "AppendOnlyViolation",
     "Base",
     "DataQualityRun",
     "EventLog",

@@ -25,6 +25,46 @@ make dbt-build                # Silver → Gold → marts
 make api                      # http://localhost:8000/docs
 ```
 
+> Les cibles `warehouse-ddl`, `seed`, `dbt-build` et `api` relèvent des phases 2
+> à 5 du plan et ne sont pas encore opérationnelles. L'état livré s'arrête à
+> `make migrate`.
+
+### Sur Windows, sans `make`
+
+`make` n'est pas fourni avec Windows et le `Makefile` suppose `/bin/bash`.
+Les commandes équivalentes, depuis PowerShell à la racine du dépôt :
+
+```powershell
+$compose = @('-f','docker/docker-compose.yml','--env-file','.env')
+
+# Démarrer les services (équivaut à `make up`)
+docker compose @compose up -d postgres redis rabbitmq minio
+
+# Appliquer les migrations (équivaut à `make migrate`)
+docker run --rm --network dataplatform_default `
+  -e DATABASE_URL_SYNC="postgresql+psycopg://dataplatform:CHANGE_ME_local_only@postgres:5432/dataplatform" `
+  -v "${PWD}:/repo" -w /repo dataplatform-verify:local alembic upgrade head
+
+# Voir les garanties de la phase 1 à l'œuvre
+Get-Content scripts/demo_phase1.sql | docker compose @compose exec -T postgres `
+  psql -U dataplatform -d dataplatform
+```
+
+L'image `dataplatform-verify:local` sert de bac à outils (ruff, mypy, pytest,
+alembic). Pour lancer les tests ou le lint :
+
+```powershell
+$run = @('run','--rm','--network','dataplatform_default',
+         '-e','DATABASE_URL_SYNC=postgresql+psycopg://dataplatform:CHANGE_ME_local_only@postgres:5432/dataplatform',
+         '-e','DATABASE_URL=postgresql+asyncpg://dataplatform:CHANGE_ME_local_only@postgres:5432/dataplatform',
+         '-v',"${PWD}:/repo",'-w','/repo','dataplatform-verify:local')
+
+docker @run pytest -m unit -q          # tests unitaires
+docker @run pytest -m integration -q   # tests d'intégration (base requise)
+docker @run ruff check .               # lint
+docker @run mypy .                     # typage strict
+```
+
 | Service | URL |
 |---|---|
 | API (Swagger) | http://localhost:8000/docs |

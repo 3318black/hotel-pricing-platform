@@ -57,17 +57,23 @@ Le fichier d'entrée doit contenir (noms de colonnes adaptables dans
 - ANOVA (`scipy.stats.f_oneway`) avec taille d'effet (η²) pour classer les
   facteurs qui influencent vraiment les revenus
 
-## API FastAPI
+## API HTTP
+
+Le service HTTP n'est plus dans le moteur, qui reste une bibliothèque pure
+(règle R3) : il vit dans `api/analyze_app.py`, à la racine du dépôt.
 
 ```bash
-uvicorn hotel_pricing_engine.api:app --reload --port 8000
-# doc interactive : http://localhost:8000/docs
+export ANALYZE_API_TOKEN=...                                 # obligatoire
+export CORS_ALLOWED_ORIGINS=https://dashboard.example.com    # optionnel, jamais '*'
+PYTHONPATH=engine uvicorn api.analyze_app:app --port 8000
 ```
 
-Endpoint principal : `POST /analyze` — envoie un fichier (CSV/Excel/Word/PPTX)
-en `multipart/form-data`, reçoit un rapport JSON complet (segments, prix
-optimaux, MAE du modèle, facteur ANOVA dominant). Testé en conditions
-réelles avec `curl -F "file=@..."` → HTTP 200.
+Endpoint principal : `POST /v1/analyze`, avec l'en-tête
+`Authorization: Bearer <jeton>`. Il reçoit un fichier CSV, Excel, Word ou PPTX
+en `multipart/form-data` (100 Mo au maximum) et renvoie un rapport JSON : prix
+recommandé par segment avec les contraintes appliquées, bandes de prix, fiabilité
+de la courbe, MAE du modèle, facteur ANOVA dominant. Sans jeton configuré,
+l'API refuse toutes les requêtes.
 
 ## Ce qui reste à faire (prochaines étapes)
 

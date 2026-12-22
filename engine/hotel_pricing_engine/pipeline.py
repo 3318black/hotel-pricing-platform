@@ -26,7 +26,7 @@ COLUMN_MAP = {
 
 
 def run_pipeline(path: str, column_map: dict = COLUMN_MAP, capacity: int | None = None) -> dict:
-    audit = AuditLog(path="pipeline_audit.jsonl")
+    audit = AuditLog()
 
     # 1. ingestion
     frames = load_any(path)

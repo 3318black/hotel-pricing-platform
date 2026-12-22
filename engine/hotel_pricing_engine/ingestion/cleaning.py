@@ -24,7 +24,9 @@ def clean_bookings(
 ) -> pd.DataFrame:
     """Retourne un DataFrame nettoye avec une colonne booleenne '_excluded'.
     Rien n'est supprime physiquement -- on filtre ensuite avec _excluded==False."""
-    audit = audit or AuditLog()
+    # « is None » et non « or » : un journal vide est faux, et serait remplacé.
+    if audit is None:
+        audit = AuditLog()
     df = df.copy()
     df["_excluded"] = False
     df["_exclusion_reason"] = ""
@@ -64,13 +66,15 @@ def clean_bookings(
             "excede_capacidad"
         )
 
-    # journaliser chaque exclusion individuellement (auditable)
-    for idx, row in df[df["_excluded"]].iterrows():
-        audit.record(
-            action="exclude_row",
-            reason=row["_exclusion_reason"],
-            row_ref=str(idx),
-            extra={price_col: row.get(price_col), sold_col: row.get(sold_col)},
-        )
+    # Chaque exclusion reste tracée individuellement, mais en un seul appel
+    # (constat A2) : NaN devient None, que JSON sait représenter.
+    excluded = df[df["_excluded"]]
+    context = excluded[[price_col, sold_col]].astype(object)
+    audit.record_batch(
+        action="exclude_row",
+        reasons=excluded["_exclusion_reason"].tolist(),
+        row_refs=[str(idx) for idx in excluded.index],
+        extras=context.where(context.notna(), None).to_dict("records"),
+    )
 
     return df

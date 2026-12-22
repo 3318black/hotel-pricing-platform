@@ -1,0 +1,26 @@
+# Poste de développement. Les secrets ne figurent jamais ici (règle R6) :
+# ils arrivent par variables d'environnement, qui priment sur ce fichier.
+env: local
+log_level: DEBUG
+
+db_pool_size: 5
+db_max_overflow: 5
+db_statement_timeout_ms: 30000
+
+cache_ttl_kpi_s: 5
+cache_ttl_recommendations_s: 10
+
+max_page_size: 1000
+rate_limit_default: 1000/minute
+rate_limit_auth: 50/minute
+
+quality_blocking_score_threshold: 0.80
+quarantine_alert_pct: 0.05
+
+pricing_horizon_days: 400
+min_obs_per_segment: 5
+min_obs_reliable_segment: 20
+max_daily_price_change_pct: 0.15
+outlier_robust_z_threshold: 3.5
+
+otel_service_name: dataplatform-api-local

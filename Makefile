@@ -23,7 +23,16 @@ bootstrap: ## Installe les dépendances et les hooks pre-commit
 
 .PHONY: lock
 lock: ## Régénère les requirements verrouillés avec hashes
-	for f in requirements/*.in; do pip-compile --generate-hashes --resolver=backtracking $$f; done
+	# constraints.txt d'abord : compilées isolément, les couches divergent sur
+	# leurs dépendances transitives partagées et deviennent non installables
+	# ensemble. Ce jeu de versions unique les réconcilie.
+	pip-compile --strip-extras --resolver=backtracking \
+	  --output-file requirements/constraints.txt requirements/all.in
+	for f in base api engine pipelines analytics dev; do \
+	  pip-compile --generate-hashes --resolver=backtracking \
+	    --constraint requirements/constraints.txt \
+	    --output-file requirements/$$f.txt requirements/$$f.in; \
+	done
 
 # ─── Services ─────────────────────────────────────────────────────────────
 .PHONY: up down ps logs restart
@@ -125,11 +134,11 @@ format: ## Formate et corrige automatiquement
 typecheck: ## Vérification de types stricte
 	mypy --strict .
 arch: ## Vérifie les contrats du graphe de dépendances
-	lint-imports
+	PYTHONPATH=engine lint-imports
 security: ## Analyse de sécurité
 	bandit -r app api pipelines -q
 	pip-audit
-	gitleaks detect --no-git --redact
+	gitleaks detect --no-git --redact --config .gitleaks.toml
 sbom: ## Génère le SBOM CycloneDX
 	cyclonedx-py environment -o sbom.json
 contracts-check: ## Vérifie que les JSON Schema sont à jour

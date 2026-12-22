@@ -20,7 +20,6 @@ from airflow.decorators import dag, task
 from airflow.exceptions import AirflowFailException
 from airflow.models.baseoperator import chain
 from airflow.operators.empty import EmptyOperator
-
 from dags.common.callbacks import alert_slack_and_pagerduty, notify_sla_breach
 from pipelines.extract.registry import build_extractor
 

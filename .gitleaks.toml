@@ -1,0 +1,19 @@
+title = "Plateforme Data — configuration gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = """
+.secrets.baseline ne contient que des empreintes SHA-1 des détections connues de
+detect-secrets. Ce sont des hachages à sens unique, pas des secrets — mais leur
+forme hexadécimale déclenche la règle generic-api-key.
+"""
+paths = ['''\.secrets\.baseline$''']
+
+[[allowlists]]
+description = """
+.env.example documente toutes les variables avec des valeurs délibérément
+fausses (CHANGE_ME_*). C'est le fichier de référence, jamais un fichier chargé.
+"""
+paths = ['''^\.env\.example$''']

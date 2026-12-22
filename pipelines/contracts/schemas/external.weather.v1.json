@@ -1,0 +1,92 @@
+{
+  "$id": "https://contracts.dataplatform.io/external.weather.v1.json",
+  "additionalProperties": false,
+  "description": "Une prévision météo publiée à une date donnée pour une journée donnée.",
+  "properties": {
+    "extracted_at_utc": {
+      "format": "date-time",
+      "title": "Extracted At Utc",
+      "type": "string"
+    },
+    "forecast_date": {
+      "format": "date",
+      "title": "Forecast Date",
+      "type": "string"
+    },
+    "hotel_source_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Hotel Source Id",
+      "type": "string"
+    },
+    "precipitation_mm": {
+      "maximum": 2000.0,
+      "minimum": 0.0,
+      "title": "Precipitation Mm",
+      "type": "number"
+    },
+    "provider": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Provider",
+      "type": "string"
+    },
+    "snapshot_date": {
+      "format": "date",
+      "title": "Snapshot Date",
+      "type": "string"
+    },
+    "temp_max_c": {
+      "maximum": 60.0,
+      "minimum": -90.0,
+      "title": "Temp Max C",
+      "type": "number"
+    },
+    "temp_min_c": {
+      "maximum": 60.0,
+      "minimum": -90.0,
+      "title": "Temp Min C",
+      "type": "number"
+    },
+    "weather_code": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Weather Code"
+    },
+    "wind_speed_kmh": {
+      "anyOf": [
+        {
+          "maximum": 500.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Wind Speed Kmh"
+    }
+  },
+  "required": [
+    "provider",
+    "extracted_at_utc",
+    "hotel_source_id",
+    "forecast_date",
+    "snapshot_date",
+    "temp_min_c",
+    "temp_max_c",
+    "precipitation_mm"
+  ],
+  "title": "WeatherV1",
+  "type": "object",
+  "x-contract-version": "external.weather.v1"
+}

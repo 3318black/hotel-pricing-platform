@@ -1,17 +1,19 @@
+; Le moteur s'importe sous le nom `hotel_pricing_engine`, pas `engine` :
+; `engine/` est le repertoire qui le porte, pas un paquet.
 [importlinter]
 root_packages =
     app
     api
     pipelines
     analytics
-    engine
+    hotel_pricing_engine
 include_external_packages = True
 
 [importlinter:contract:engine-purity]
 name = Le moteur reste une bibliotheque pure (regle R3)
 type = forbidden
 source_modules =
-    engine
+    hotel_pricing_engine
 forbidden_modules =
     app
     api
@@ -40,4 +42,4 @@ layers =
     app
     analytics
     pipelines
-    engine
+    hotel_pricing_engine

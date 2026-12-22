@@ -43,9 +43,25 @@ repos:
     hooks:
       - id: gitleaks
 
+  # Second filet, complémentaire de gitleaks : detect-secrets repère aussi les
+  # chaînes à forte entropie qui ne correspondent à aucun motif de fournisseur.
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: [--baseline, .secrets.baseline]
+        exclude: ^(requirements/.*\.txt|\.env\.example)$
+
   - repo: https://github.com/PyCQA/bandit
     rev: 1.7.10
     hooks:
       - id: bandit
         args: [-c, pyproject.toml, -q]
         exclude: ^tests/
+
+  # `make bootstrap` installe le hook commit-msg : sans ceci il serait inerte.
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.6.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]

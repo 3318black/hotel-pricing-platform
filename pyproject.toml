@@ -7,17 +7,45 @@ requires-python = ">=3.13"
 [tool.ruff]
 line-length = 100
 target-version = "py313"
-extend-exclude = ["migrations/versions", "dbt/target", "dbt/dbt_packages", "notebooks"]
+# *.md : depuis la 0.16, ruff formate le Python embarqué dans le Markdown.
+# ARCHITECTURE.md et PROJECT_IMPLEMENTATION.md font autorité — leurs extraits
+# sont des illustrations, pas du code compilé, et ne doivent pas bouger seuls.
+extend-exclude = ["migrations/versions", "dbt/target", "dbt/dbt_packages", "notebooks", "*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "DTZ", "T20",
           "SIM", "ARG", "PTH", "PL", "RUF", "D", "S", "ASYNC"]
-ignore = ["D203", "D213", "PLR0913"]
+# PLR0917 est le pendant positionnel de PLR0913, déjà écarté : les signatures
+# de calcul du moteur portent légitimement six à huit paramètres.
+ignore = ["D203", "D213", "PLR0913", "PLR0917"]
+# Documentation et commentaires en français : la typographie mathématique et
+# l'apostrophe typographique ne sont pas des homoglyphes accidentels.
+allowed-confusables = ["×", "−", "’", "–"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "D", "ARG", "PLR2004"]
 "dags/**"  = ["D", "ARG"]
 "engine/**" = ["D"]          # code existant : alignement progressif, pas de réécriture massive
+# N818 : les noms sont imposés à l'identique par la tâche T0.6 du plan.
+"app/core/exceptions.py" = ["N818"]
+# Convention scikit-learn : `X` désigne la matrice de conception, `y` la cible.
+"engine/hotel_pricing_engine/models/forecast.py" = ["N803", "N806"]
+# `print_report` est le rendu console du point d'entrée CLI du moteur.
+"engine/hotel_pricing_engine/pipeline.py" = ["N806", "T201"]
+"engine/hotel_pricing_engine/demo/**" = ["T201"]
+# ASYNC240 : nettoyage de fichier temporaire dans une coroutine. Ce module est
+# la démo héritée de l'archive d'origine ; il viole R3 (il importe FastAPI) et
+# porte les constats A11 et A12. Il disparaît avec la vraie couche `api/`.
+"engine/hotel_pricing_engine/api.py" = ["ASYNC240"]
+# RUF012 : `__table_args__` est l'idiome déclaratif de SQLAlchemy, pas un
+# attribut de classe mutable partagé par mégarde.
+"app/domain/models.py" = ["RUF012"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Idiome FastAPI : ces appels en valeur par défaut sont des déclarations, pas
+# des objets mutables partagés entre requêtes.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Form",
+                          "fastapi.Header", "fastapi.Path", "fastapi.Query"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -33,11 +61,31 @@ warn_return_any = true
 disallow_untyped_defs = true
 no_implicit_optional = true
 plugins = ["pydantic.mypy"]
-exclude = ["migrations/versions", "dbt/", "notebooks/"]
+# dags/ : le DAG livre importe `dags.common.callbacks` et
+# `pipelines.extract.registry`, qui n'existent pas encore (Phases 2 et 3).
+# Retirer cette exclusion des que ces modules sont ecrits.
+exclude = ["migrations/versions", "dbt/", "notebooks/", "dags/"]
+
+# `engine/` n'est pas un paquet : le module vu par mypy et par l'exécution est
+# `hotel_pricing_engine`, comme dans les Dockerfiles. L'ancien motif `engine.*`
+# ne correspondait à rien et n'exemptait donc rien.
+[[tool.mypy.overrides]]
+module = ["hotel_pricing_engine.*"]
+disallow_untyped_defs = false     # code existant, typage ajouté progressivement
+disallow_incomplete_defs = false
+disallow_any_generics = false
+warn_return_any = false
+
+# Airflow expose des décorateurs non typés : toute tâche `@task` deviendrait
+# « untyped » et ferait échouer --strict.
+[[tool.mypy.overrides]]
+module = ["dags.*"]
+disallow_untyped_decorators = false
 
 [[tool.mypy.overrides]]
-module = ["engine.*"]
-disallow_untyped_defs = false   # code existant, typage ajouté progressivement
+module = ["pandas.*", "scipy.*", "sklearn.*", "joblib.*", "pendulum.*",
+          "docx.*", "pptx.*"]
+ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = ["airflow.*", "duckdb.*", "s3fs.*", "polars.*", "statsmodels.*", "ruptures.*"]
@@ -46,6 +94,9 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
+# `engine` n'est pas un paquet : c'est le répertoire qui porte
+# `hotel_pricing_engine`, importé sous ce nom à l'exécution comme en test.
+pythonpath = [".", "engine"]
 addopts = "-ra --strict-markers --strict-config"
 asyncio_mode = "auto"
 markers = [

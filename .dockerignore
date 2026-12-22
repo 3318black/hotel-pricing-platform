@@ -1,0 +1,35 @@
+# Le contexte de build est la racine du dépôt : sans ce filtre, chaque build
+# envoie l'historique git et les caches d'outils au démon Docker.
+.git/
+.github/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+node_modules/
+.next/
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/
+data/
+notebooks/
+docs/
+*.md
+!engine/hotel_pricing_engine/README.md
+.env
+.env.*
+!.env.example
+sbom.json
+secrets/
+*.pem
+.DS_Store
+.idea/
+.vscode/

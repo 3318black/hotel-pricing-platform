@@ -17,7 +17,9 @@ from datetime import date
 from decimal import Decimal
 from typing import ClassVar, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, Field, model_validator
+
+from pipelines.contracts.base import ContractBase
 
 # Un séjour de plus d'un an est presque certainement une erreur de saisie ou de
 # parsing de date. On le met en quarantaine plutôt que de l'accepter : une
@@ -28,15 +30,13 @@ MAX_PLAUSIBLE_LOS_NIGHTS = 365
 MAX_PLAUSIBLE_TOTAL_EUR = Decimal("500000.00")
 
 
-class BookingV1(BaseModel):
+class BookingV1(ContractBase):
     """Une réservation, telle que la source la déclare.
 
     Aucune normalisation métier ici : le renommage, la conversion de devise et
     le rapprochement des types de chambre appartiennent à la couche Silver.
     Le contrat vérifie uniquement que la donnée est structurellement exploitable.
     """
-
-    model_config = ConfigDict(extra="forbid", frozen=True, str_strip_whitespace=True)
 
     CONTRACT_VERSION: ClassVar[str] = "pms.booking.v1"
 
@@ -115,9 +115,10 @@ class BookingV1(BaseModel):
     @model_validator(mode="after")
     def check_occupancy(self) -> BookingV1:
         """Une réservation confirmée doit comporter au moins un occupant."""
-        if self.status in ("confirmed", "in_house", "checked_out") and (
-            self.n_adults + self.n_children
-        ) == 0:
+        if (
+            self.status in ("confirmed", "in_house", "checked_out")
+            and (self.n_adults + self.n_children) == 0
+        ):
             raise ValueError("réservation active sans aucun occupant")
         return self
 

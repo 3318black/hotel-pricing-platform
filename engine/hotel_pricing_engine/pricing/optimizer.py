@@ -33,6 +33,7 @@ l'écartera par défaut.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from itertools import pairwise
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -176,7 +177,7 @@ def enforce_grid_coherence(
     )
 
     out = dict(decisions)
-    for lower, upper in zip(ranked, ranked[1:], strict=False):
+    for lower, upper in pairwise(ranked):
         p_low = out[lower].price
         p_up = out[upper].price
         if p_low is None or p_up is None:

@@ -1,0 +1,59 @@
+{
+  "$id": "https://contracts.dataplatform.io/files.manual_bookings.v1.json",
+  "description": "Une ligne d'un fichier de réservations déposé manuellement.\n\nÀ construire via `from_raw_row`, qui applique la normalisation des en-têtes\net des montants avant validation.",
+  "properties": {
+    "amt_price": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
+          "type": "string"
+        }
+      ],
+      "title": "Amt Price"
+    },
+    "n_rooms_on_the_books": {
+      "anyOf": [
+        {
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "N Rooms On The Books"
+    },
+    "n_rooms_sold": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "N Rooms Sold",
+      "type": "integer"
+    },
+    "room_type": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Room Type",
+      "type": "string"
+    },
+    "stay_date": {
+      "format": "date",
+      "title": "Stay Date",
+      "type": "string"
+    }
+  },
+  "required": [
+    "stay_date",
+    "room_type",
+    "amt_price",
+    "n_rooms_sold"
+  ],
+  "title": "ManualBookingsV1",
+  "type": "object",
+  "x-contract-version": "files.manual_bookings.v1"
+}

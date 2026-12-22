@@ -5,7 +5,9 @@ le nombre reel depend du nombre de tipos de habitacion du hotel).
 Los segmentos con muy pocas observaciones se agrupan al patron estacional
 general en vez de construir una curva sobre ruido.
 """
+
 from __future__ import annotations
+
 import pandas as pd
 
 MIN_OBS_PER_SEGMENT = 5
@@ -16,9 +18,11 @@ def add_segment_columns(df: pd.DataFrame, date_col: str, room_type_col: str) -> 
     df["_month"] = df[date_col].dt.month
     df["_is_weekend"] = df[date_col].dt.dayofweek.isin([5, 6])
     df["_segment_key"] = (
-        df[room_type_col].astype(str) + "__" +
-        df["_month"].astype(str) + "__" +
-        df["_is_weekend"].map({True: "FDS", False: "Semana"})
+        df[room_type_col].astype(str)
+        + "__"
+        + df["_month"].astype(str)
+        + "__"
+        + df["_is_weekend"].map({True: "FDS", False: "Semana"})
     )
     return df
 

@@ -1,0 +1,86 @@
+{
+  "$id": "https://contracts.dataplatform.io/external.competitor_rate.v1.json",
+  "additionalProperties": false,
+  "description": "Un tarif concurrent pour une nuit donnée, à une date de relevé donnée.",
+  "properties": {
+    "amt_rate": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Amt Rate"
+    },
+    "competitor_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Competitor Id",
+      "type": "string"
+    },
+    "currency_code": {
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency Code",
+      "type": "string"
+    },
+    "extracted_at_utc": {
+      "format": "date-time",
+      "title": "Extracted At Utc",
+      "type": "string"
+    },
+    "hotel_source_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Hotel Source Id",
+      "type": "string"
+    },
+    "is_sold_out": {
+      "default": false,
+      "title": "Is Sold Out",
+      "type": "boolean"
+    },
+    "provider": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Provider",
+      "type": "string"
+    },
+    "room_category": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Room Category",
+      "type": "string"
+    },
+    "snapshot_date": {
+      "format": "date",
+      "title": "Snapshot Date",
+      "type": "string"
+    },
+    "stay_date": {
+      "format": "date",
+      "title": "Stay Date",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provider",
+    "extracted_at_utc",
+    "hotel_source_id",
+    "competitor_id",
+    "stay_date",
+    "snapshot_date",
+    "room_category",
+    "currency_code"
+  ],
+  "title": "CompetitorRateV1",
+  "type": "object",
+  "x-contract-version": "external.competitor_rate.v1"
+}

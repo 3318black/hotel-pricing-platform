@@ -1,0 +1,26 @@
+# Production. Secrets et URL de connexion exclusivement par variables
+# d'environnement, injectées depuis le gestionnaire de secrets (règle R6).
+env: production
+log_level: INFO
+
+db_pool_size: 20
+db_max_overflow: 40
+db_statement_timeout_ms: 30000
+
+cache_ttl_kpi_s: 60
+cache_ttl_recommendations_s: 300
+
+max_page_size: 1000
+rate_limit_default: 100/minute
+rate_limit_auth: 5/minute
+
+quality_blocking_score_threshold: 0.80
+quarantine_alert_pct: 0.05
+
+pricing_horizon_days: 400
+min_obs_per_segment: 5
+min_obs_reliable_segment: 20
+max_daily_price_change_pct: 0.15
+outlier_robust_z_threshold: 3.5
+
+otel_service_name: dataplatform-api

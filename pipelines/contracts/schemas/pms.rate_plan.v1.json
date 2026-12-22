@@ -1,0 +1,92 @@
+{
+  "$id": "https://contracts.dataplatform.io/pms.rate_plan.v1.json",
+  "additionalProperties": false,
+  "description": "Un plan tarifaire déclaré par le PMS.",
+  "properties": {
+    "advance_purchase_days": {
+      "default": 0,
+      "maximum": 730,
+      "minimum": 0,
+      "title": "Advance Purchase Days",
+      "type": "integer"
+    },
+    "extracted_at_utc": {
+      "format": "date-time",
+      "title": "Extracted At Utc",
+      "type": "string"
+    },
+    "hotel_source_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Hotel Source Id",
+      "type": "string"
+    },
+    "includes_breakfast": {
+      "default": false,
+      "title": "Includes Breakfast",
+      "type": "boolean"
+    },
+    "is_active": {
+      "default": true,
+      "title": "Is Active",
+      "type": "boolean"
+    },
+    "is_refundable": {
+      "title": "Is Refundable",
+      "type": "boolean"
+    },
+    "max_length_of_stay": {
+      "anyOf": [
+        {
+          "maximum": 365,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Length Of Stay"
+    },
+    "min_length_of_stay": {
+      "default": 1,
+      "maximum": 365,
+      "minimum": 1,
+      "title": "Min Length Of Stay",
+      "type": "integer"
+    },
+    "rate_plan_name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Rate Plan Name",
+      "type": "string"
+    },
+    "rate_plan_source_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Rate Plan Source Id",
+      "type": "string"
+    },
+    "source_system": {
+      "enum": [
+        "mews",
+        "cloudbeds",
+        "opera"
+      ],
+      "title": "Source System",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_system",
+    "extracted_at_utc",
+    "hotel_source_id",
+    "rate_plan_source_id",
+    "rate_plan_name",
+    "is_refundable"
+  ],
+  "title": "RatePlanV1",
+  "type": "object",
+  "x-contract-version": "pms.rate_plan.v1"
+}

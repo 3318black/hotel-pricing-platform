@@ -1,0 +1,101 @@
+{
+  "$id": "https://contracts.dataplatform.io/pms.room_type.v1.json",
+  "additionalProperties": false,
+  "description": "Un type de chambre déclaré par le PMS.",
+  "properties": {
+    "amt_base_price": {
+      "anyOf": [
+        {
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,13}0*$)\\d{0,10}\\.\\d{0,2}0*$)",
+          "type": "string"
+        }
+      ],
+      "title": "Amt Base Price"
+    },
+    "currency_code": {
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency Code",
+      "type": "string"
+    },
+    "extracted_at_utc": {
+      "format": "date-time",
+      "title": "Extracted At Utc",
+      "type": "string"
+    },
+    "has_sea_view": {
+      "default": false,
+      "title": "Has Sea View",
+      "type": "boolean"
+    },
+    "hotel_source_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Hotel Source Id",
+      "type": "string"
+    },
+    "max_occupancy": {
+      "maximum": 20,
+      "minimum": 1,
+      "title": "Max Occupancy",
+      "type": "integer"
+    },
+    "n_rooms_of_type": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "N Rooms Of Type",
+      "type": "integer"
+    },
+    "room_category": {
+      "anyOf": [
+        {
+          "maxLength": 100,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Room Category"
+    },
+    "room_type_name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Room Type Name",
+      "type": "string"
+    },
+    "room_type_source_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Room Type Source Id",
+      "type": "string"
+    },
+    "source_system": {
+      "enum": [
+        "mews",
+        "cloudbeds",
+        "opera"
+      ],
+      "title": "Source System",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_system",
+    "extracted_at_utc",
+    "hotel_source_id",
+    "room_type_source_id",
+    "room_type_name",
+    "max_occupancy",
+    "n_rooms_of_type",
+    "amt_base_price",
+    "currency_code"
+  ],
+  "title": "RoomTypeV1",
+  "type": "object",
+  "x-contract-version": "pms.room_type.v1"
+}

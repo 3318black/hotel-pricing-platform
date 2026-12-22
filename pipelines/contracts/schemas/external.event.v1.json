@@ -1,0 +1,127 @@
+{
+  "$id": "https://contracts.dataplatform.io/external.event.v1.json",
+  "additionalProperties": false,
+  "description": "Un événement local susceptible d'influencer la demande.",
+  "properties": {
+    "city": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "City",
+      "type": "string"
+    },
+    "country_code": {
+      "pattern": "^[A-Z]{2}$",
+      "title": "Country Code",
+      "type": "string"
+    },
+    "end_date": {
+      "format": "date",
+      "title": "End Date",
+      "type": "string"
+    },
+    "event_category": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Event Category",
+      "type": "string"
+    },
+    "event_name": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Event Name",
+      "type": "string"
+    },
+    "event_source_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Event Source Id",
+      "type": "string"
+    },
+    "extracted_at_utc": {
+      "format": "date-time",
+      "title": "Extracted At Utc",
+      "type": "string"
+    },
+    "impact_rank": {
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Impact Rank"
+    },
+    "latitude": {
+      "anyOf": [
+        {
+          "maximum": 90,
+          "minimum": -90,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latitude"
+    },
+    "longitude": {
+      "anyOf": [
+        {
+          "maximum": 180,
+          "minimum": -180,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Longitude"
+    },
+    "predicted_attendance": {
+      "anyOf": [
+        {
+          "maximum": 10000000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Predicted Attendance"
+    },
+    "provider": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Provider",
+      "type": "string"
+    },
+    "start_date": {
+      "format": "date",
+      "title": "Start Date",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provider",
+    "extracted_at_utc",
+    "event_source_id",
+    "event_name",
+    "event_category",
+    "city",
+    "country_code",
+    "start_date",
+    "end_date"
+  ],
+  "title": "EventV1",
+  "type": "object",
+  "x-contract-version": "external.event.v1"
+}

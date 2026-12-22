@@ -7,13 +7,12 @@ import pickle
 import numpy as np
 import pandas as pd
 import pytest
-from sklearn.ensemble import GradientBoostingRegressor
-
 from hotel_pricing_engine.models.forecast import (
     build_features,
     pickup_baseline_mae,
     train_gradient_boosting,
 )
+from sklearn.ensemble import GradientBoostingRegressor
 
 
 def _bookings(n: int = 120) -> pd.DataFrame:
@@ -31,8 +30,8 @@ def _bookings(n: int = 120) -> pd.DataFrame:
 @pytest.fixture(scope="module")
 def trained():
     df = _bookings()
-    X = build_features(df, "fecha", "tipo", "otb")
-    return df, train_gradient_boosting(X, df["vendidas"], temporal_order=df["fecha"])
+    features = build_features(df, "fecha", "tipo", "otb")
+    return df, train_gradient_boosting(features, df["vendidas"], temporal_order=df["fecha"])
 
 
 @pytest.mark.unit
@@ -63,8 +62,13 @@ def test_unknown_room_type_is_encoded_instead_of_failing(trained):
 def test_feature_names_keep_the_historical_naming(trained):
     _, result = trained
     assert result.feature_names == [
-        "on_the_books", "month_sin", "month_cos", "is_weekend", "day_of_week",
-        "room_Interior", "room_Vista al mar",
+        "on_the_books",
+        "month_sin",
+        "month_cos",
+        "is_weekend",
+        "day_of_week",
+        "room_Interior",
+        "room_Vista al mar",
     ]
     assert set(result.feature_importances.index) == set(result.feature_names)
 
@@ -73,15 +77,15 @@ def test_feature_names_keep_the_historical_naming(trained):
 def test_serialized_model_carries_its_encoder(trained):
     df, result = trained
     restored = pickle.loads(pickle.dumps(result.model))  # noqa: S301 - objet produit par le test
-    X = build_features(df.head(4), "fecha", "tipo", "otb")
-    np.testing.assert_array_equal(restored.predict(X), result.model.predict(X))
+    features = build_features(df.head(4), "fecha", "tipo", "otb")
+    np.testing.assert_array_equal(restored.predict(features), result.model.predict(features))
 
 
 @pytest.mark.unit
 def test_random_split_is_available_for_comparison():
     df = _bookings()
-    X = build_features(df, "fecha", "tipo", "otb")
-    result = train_gradient_boosting(X, df["vendidas"])
+    features = build_features(df, "fecha", "tipo", "otb")
+    result = train_gradient_boosting(features, df["vendidas"])
     assert result.mae_train >= 0 and result.mae_test >= 0
 
 

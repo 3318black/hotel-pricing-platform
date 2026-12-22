@@ -6,7 +6,6 @@ from datetime import UTC
 
 import pandas as pd
 import pytest
-
 from hotel_pricing_engine.audit.log import AuditLog
 from hotel_pricing_engine.ingestion.cleaning import clean_bookings
 from hotel_pricing_engine.pipeline import run_pipeline
@@ -39,7 +38,9 @@ def test_record_batch_without_extras():
 def test_empty_log_passed_by_the_caller_is_used():
     # Un journal vide vaut False : il ne doit pas être remplacé en silence.
     audit = AuditLog()
-    df = pd.DataFrame({"fecha": ["2025-01-01", "pas une date"], "precio": [100, 100], "vendidas": [5, 5]})
+    df = pd.DataFrame(
+        {"fecha": ["2025-01-01", "pas une date"], "precio": [100, 100], "vendidas": [5, 5]}
+    )
     clean_bookings(df, "precio", "vendidas", "fecha", audit=audit)
     assert [e.reason for e in audit.entries] == ["fecha_invalida"]
 
@@ -48,7 +49,11 @@ def test_empty_log_passed_by_the_caller_is_used():
 def test_exclusions_are_logged_one_entry_per_row_with_json_safe_context():
     audit = AuditLog()
     df = pd.DataFrame(
-        {"fecha": ["2025-01-01", "2025-01-02", "2025-01-03"], "precio": [100, None, -5], "vendidas": [5, 5, 5]}
+        {
+            "fecha": ["2025-01-01", "2025-01-02", "2025-01-03"],
+            "precio": [100, None, -5],
+            "vendidas": [5, 5, 5],
+        }
     )
     clean_bookings(df, "precio", "vendidas", "fecha", audit=audit)
     assert [e.row_ref for e in audit.entries] == ["1", "2"]

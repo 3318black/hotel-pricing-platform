@@ -9,7 +9,6 @@ modèle apprend, pas seulement la façon dont il est servi.
 from __future__ import annotations
 
 import pytest
-
 from hotel_pricing_engine.pipeline import run_pipeline
 
 MAE_TRAIN_REFERENCE = 3.12

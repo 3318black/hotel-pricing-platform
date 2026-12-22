@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import pandas as pd
 import pytest
-
 from hotel_pricing_engine.ingestion.cleaning import clean_bookings, robust_price_outliers
 
 COLS = {"price_col": "precio", "sold_col": "habitaciones_vendidas", "date_col": "fecha"}
 
 
-def _with_price(demo_df: pd.DataFrame, month: int, room: str, price: float) -> tuple[pd.DataFrame, int]:
+def _with_price(
+    demo_df: pd.DataFrame, month: int, room: str, price: float
+) -> tuple[pd.DataFrame, int]:
     df = demo_df.copy()
     dates = pd.to_datetime(df["fecha"])
     target = df.index[(dates.dt.month == month) & (df["tipo_habitacion"] == room)][0]
@@ -45,13 +46,17 @@ def test_anomaly_missed_by_the_global_rule_is_caught_per_segment(demo_df, price)
 
 @pytest.mark.unit
 def test_segments_too_small_are_not_tested():
-    df = pd.DataFrame({"fecha": pd.to_datetime(["2025-01-01"] * 11), "precio": [100.0] * 10 + [900.0]})
+    df = pd.DataFrame(
+        {"fecha": pd.to_datetime(["2025-01-01"] * 11), "precio": [100.0] * 10 + [900.0]}
+    )
     assert not robust_price_outliers(df, "precio", "fecha").any()
 
 
 @pytest.mark.unit
 def test_zero_mad_marks_nothing():
-    df = pd.DataFrame({"fecha": pd.to_datetime(["2025-01-01"] * 20), "precio": [100.0] * 19 + [900.0]})
+    df = pd.DataFrame(
+        {"fecha": pd.to_datetime(["2025-01-01"] * 20), "precio": [100.0] * 19 + [900.0]}
+    )
     assert not robust_price_outliers(df, "precio", "fecha").any()
 
 

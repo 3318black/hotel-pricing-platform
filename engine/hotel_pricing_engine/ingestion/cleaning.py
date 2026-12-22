@@ -55,9 +55,7 @@ def robust_price_outliers(
     n_obs = price.groupby(keys).transform("size")
     # MAD nulle : la majorité des prix du segment est identique, le score n'est
     # pas défini. Comme dans pipelines/quality/outliers.py, on ne marque rien.
-    robust_z = pd.Series(
-        np.where(mad > 0, deviation / (mad * MAD_TO_SIGMA), 0.0), index=df.index
-    )
+    robust_z = pd.Series(np.where(mad > 0, deviation / (mad * MAD_TO_SIGMA), 0.0), index=df.index)
     return ((robust_z > ROBUST_Z_THRESHOLD) & (n_obs >= MIN_ROWS_PER_SEGMENT)).astype(bool)
 
 

@@ -5,9 +5,12 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
-
-from hotel_pricing_engine.pipeline import price_decisions
-from hotel_pricing_engine.pricing.demand_curve import DemandCurve, fit_all_segments, fit_segment_curve
+from hotel_pricing_engine.pipeline import price_decisions, run_pipeline
+from hotel_pricing_engine.pricing.demand_curve import (
+    DemandCurve,
+    fit_all_segments,
+    fit_segment_curve,
+)
 from hotel_pricing_engine.pricing.optimizer import (
     PriceDecision,
     enforce_grid_coherence,
@@ -15,7 +18,9 @@ from hotel_pricing_engine.pricing.optimizer import (
 )
 
 
-def curve(a: float = 100.0, b: float = -0.5, n: int = 30, key: str = "Interior__1__Semana") -> DemandCurve:
+def curve(
+    a: float = 100.0, b: float = -0.5, n: int = 30, key: str = "Interior__1__Semana"
+) -> DemandCurve:
     return DemandCurve(segment_key=key, a=a, b=b, r2=0.8, n=n, mean_rooms=40.0, std_rooms=4.0)
 
 
@@ -55,7 +60,11 @@ def test_bands_follow_the_margin_optimum():
 @pytest.mark.unit
 def test_fit_all_segments_skips_small_segments():
     df = pd.DataFrame(
-        {"_segment_key": ["a"] * 4 + ["b"] * 2, "p": [1.0, 2, 3, 4, 1, 2], "q": [9.0, 8, 7, 6, 1, 1]}
+        {
+            "_segment_key": ["a"] * 4 + ["b"] * 2,
+            "p": [1.0, 2, 3, 4, 1, 2],
+            "q": [9.0, 8, 7, 6, 1, 1],
+        }
     )
     assert list(fit_all_segments(df, "p", "q")) == ["a"]
 
@@ -94,7 +103,9 @@ def test_business_bounds_and_daily_change_are_traced():
 
 @pytest.mark.unit
 def test_unusable_inputs_give_no_price():
-    assert optimal_price_constrained(curve(b=0.1), 100).reason == "pente_non_negative_courbe_invalide"
+    assert (
+        optimal_price_constrained(curve(b=0.1), 100).reason == "pente_non_negative_courbe_invalide"
+    )
     assert optimal_price_constrained(curve(), 0).reason == "capacite_nulle"
     with pytest.raises(ValueError, match="négatif"):
         optimal_price_constrained(curve(), 100, marginal_cost=-1.0)
@@ -133,8 +144,13 @@ def _segment_frame() -> pd.DataFrame:
 
 @pytest.mark.unit
 def test_capacity_defaults_to_the_observed_maximum():
-    curves = {"Interior__1__Semana": curve(), "Vista__1__Semana": curve(a=400, b=-1.0, key="Vista__1__Semana")}
-    decisions, capacities, source = price_decisions(curves, _segment_frame(), "tipo", "vendidas", "precio")
+    curves = {
+        "Interior__1__Semana": curve(),
+        "Vista__1__Semana": curve(a=400, b=-1.0, key="Vista__1__Semana"),
+    }
+    decisions, capacities, source = price_decisions(
+        curves, _segment_frame(), "tipo", "vendidas", "precio"
+    )
     assert source == "maximum_observe"
     assert capacities == {"Interior": 35, "Vista": 25}
     assert "capacity_cap" in decisions["Interior__1__Semana"].constraints_applied
@@ -150,7 +166,12 @@ def test_explicit_capacity_and_grid_coherence_per_night():
         "Vista__7__Semana": curve(a=200, b=-1.0, key="Vista__7__Semana"),  # optimum 100, autre nuit
     }
     decisions, capacities, source = price_decisions(
-        curves, _segment_frame(), "tipo", "vendidas", "precio", capacity=500,
+        curves,
+        _segment_frame(),
+        "tipo",
+        "vendidas",
+        "precio",
+        capacity=500,
         prev_prices={"Vista__7__Semana": 95.0},
     )
     assert source == "parametre" and capacities == {"Interior": 500, "Vista": 500}
@@ -162,9 +183,9 @@ def test_explicit_capacity_and_grid_coherence_per_night():
 
 @pytest.mark.unit
 def test_pipeline_returns_a_decision_per_curve(demo_csv):
-    from hotel_pricing_engine.pipeline import run_pipeline
-
     result = run_pipeline(str(demo_csv), marginal_cost=25.0)
     assert set(result["decisions"]) == set(result["curves"])
     decision = result["decisions"]["Interior__1__Semana"]
-    assert decision.price_margin_optimum == pytest.approx(decision.price_revenue_optimum + 12.5, abs=0.01)
+    assert decision.price_margin_optimum == pytest.approx(
+        decision.price_revenue_optimum + 12.5, abs=0.01
+    )

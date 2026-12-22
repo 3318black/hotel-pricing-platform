@@ -41,13 +41,17 @@ class DemandCurve:
         rooms = max(self.a + self.b * p, 0)
         return p * rooms
 
-    def band_prices(self) -> dict[str, float | None]:
+    def band_prices(self, marginal_cost: float = 0.0) -> dict[str, float | None]:
         """Las tres versiones +-1 DT descritas en el TFM: comparten la
         elasticidad (b) pero desplazan el intercepto (a) segun la fuerza
         de demanda de la noche.
 
         `None` signale une pente positive : la droite de demande n'a alors pas
         d'optimum, et aucun prix ne doit etre affiche.
+
+        Avec un coût marginal `c`, les bandes encadrent l'optimum de MARGE,
+        décalé de `c/2` par rapport à l'optimum de revenu (constat A3, voir
+        `pricing/optimizer.py`). À `c = 0`, elles sont celles du TFM.
         """
         bands: dict[str, float | None] = {}
         shifts = [("baja", -self.std_rooms), ("media", 0.0), ("alta", self.std_rooms)]
@@ -56,7 +60,7 @@ class DemandCurve:
             if self.b >= 0:
                 bands[label] = None
                 continue
-            price = -a_shift / (2 * self.b)
+            price = -a_shift / (2 * self.b) + marginal_cost / 2
             bands[label] = round(price, 2)
         return bands
 

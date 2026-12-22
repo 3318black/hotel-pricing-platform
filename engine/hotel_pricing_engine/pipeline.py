@@ -41,6 +41,7 @@ def run_pipeline(path: str, column_map: dict = COLUMN_MAP, capacity: int | None 
         date_col=column_map["date"],
         capacity=capacity,
         audit=audit,
+        room_type_col=column_map["room_type"],
     )
     df_clean = df[~df["_excluded"]].copy()
 
